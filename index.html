@@ -109,6 +109,67 @@ input[type=text]{font:inherit;font-size:17px;padding:12px 14px;border-radius:14p
 .btn.big{background:var(--hotInk);color:#fff;font-size:18px;padding:14px 26px}
 .err{color:var(--hotInk);font-weight:600}
 .link{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:10px}
+.acct{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.brand{font-weight:700;font-size:15px;opacity:.85}
+.mewrap{position:relative}
+.me{width:44px;height:44px;border-radius:50%;border:2px solid var(--hotInk);background:var(--hotInk);color:#fff;font-weight:800;font-size:18px;padding:0;overflow:hidden;display:grid;place-items:center}
+.me img{width:100%;height:100%;object-fit:cover}
+.menu{position:absolute;right:0;top:52px;z-index:20;background:var(--bg);color:var(--ink);border-radius:16px;padding:14px;box-shadow:0 12px 36px rgba(0,0,0,.25);display:grid;gap:4px;min-width:220px;max-width:80vw}
+.menu span{font-size:14px;color:var(--mute);overflow-wrap:anywhere;margin-bottom:8px}
+.quote{margin:16px 0 0;text-align:center;font-size:17px;font-style:italic;color:var(--mute)}
+.love{text-align:center;margin:30px 0 0;font-size:20px;font-weight:700;color:var(--hot)}
+.love span{font-size:16px;font-weight:500;color:var(--mute)}
+.emo{flex:none;font-size:26px;width:34px;text-align:center}
+.emo.big{font-size:40px;width:auto}
+.chk{position:relative}
+.chk.part{background:conic-gradient(var(--c) var(--p),transparent 0)}
+.chk .num{font-weight:800;font-size:18px}
+.chk.part .num{background:var(--card);border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
+.minus{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--empty);font-size:20px;font-weight:700}
+details summary{cursor:pointer;color:var(--mute);padding:10px 4px;font-weight:600}
+.emojis{display:flex;flex-wrap:wrap;gap:6px}
+.emojis button{width:44px;height:44px;border-radius:12px;border:2px solid transparent;background:var(--card);font-size:22px}
+.emojis button[aria-pressed=true]{border-color:var(--ink)}
+.seg{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:10px;font-weight:600;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.step{display:flex;align-items:center;gap:12px}
+.step b{font-size:24px;min-width:32px;text-align:center}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+dialog{max-height:calc(100dvh - 24px);overflow:auto}
+.dbox{padding:20px;display:grid;gap:14px}
+.dhead{display:flex;gap:12px;align-items:center}
+.dhead>div{flex:1}
+.dhead h3{margin:0;font-size:24px;line-height:1.15}
+.dhead .meta{margin:2px 0 0;color:var(--mute);font-size:14px}
+.btn.x{width:44px;padding:0}
+.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#dKpis .kpi.hot{background:var(--c);color:#fff}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calnav b{text-transform:capitalize;font-size:18px}
+.calnav .btn{width:44px;padding:0;font-size:22px}
+.calnav .btn:disabled{opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.cal>b{font-size:13px;color:var(--mute)}
+.cd{aspect-ratio:1;border:0;border-radius:12px;background:var(--empty);font-weight:600;font-size:15px;padding:0}
+.cd:disabled{opacity:.35}
+.cd.n{background:transparent;border:1.5px dashed var(--line)}
+.cd.y{background:var(--c,var(--hot));color:#fff}
+#gCal .cd.y{background:#2bb673}
+.cd.p{background:color-mix(in srgb,var(--c,#f2a922) 45%,var(--empty))}
+#gCal .cd.p{background:color-mix(in srgb,#f2a922 55%,var(--empty))}
+.cd.x{background:color-mix(in srgb,#e5484d 30%,var(--empty));color:#b42318}
+.cd.t{outline:2.5px solid var(--ink);outline-offset:-2.5px}
+.legend.left{justify-content:center;flex-wrap:wrap}
+.lg{width:14px;height:14px;border-radius:4px;display:inline-block}
+.lg.y{background:#2bb673}.lg.p{background:color-mix(in srgb,#f2a922 55%,var(--empty))}.lg.x{background:color-mix(in srgb,#e5484d 30%,var(--empty))}
+.wdays{display:grid;gap:8px}
+.wrow{display:grid;grid-template-columns:3em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.wrow .track{margin:0}
+.wrow b{text-align:right}
+.hs li{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:420px){.kpi b{font-size:28px}.chk{width:48px;height:48px}}
 </style>
@@ -124,6 +185,16 @@ input[type=text]{font:inherit;font-size:17px;padding:12px 14px;border-radius:14p
 <div id="app" hidden>
 <header>
   <div class="wrap">
+    <div class="acct">
+      <span class="brand">Mis hábitos</span>
+      <div class="mewrap">
+        <button class="me" id="me" aria-haspopup="true" aria-expanded="false" aria-label="Tu cuenta"></button>
+        <div class="menu" id="meMenu" hidden>
+          <b id="meName"></b><span id="meMail"></span>
+          <button class="btn" id="out">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
     <div class="top">
       <div>
         <h1 id="title">Hoy</h1>
@@ -138,6 +209,9 @@ input[type=text]{font:inherit;font-size:17px;padding:12px 14px;border-radius:14p
     <div class="week" id="week"></div>
   </div>
 </header>
+<div class="wrap">
+  <p class="quote" id="quote"></p>
+</div>
 
 <div class="wrap">
   <nav class="tabs" role="tablist">
@@ -147,19 +221,27 @@ input[type=text]{font:inherit;font-size:17px;padding:12px 14px;border-radius:14p
   <main>
     <section id="vToday">
       <ul class="list" id="list"></ul>
+      <div id="arch"></div>
     </section>
     <section id="vStats" hidden>
       <div class="kpis" id="kpis"></div>
+      <h2>Calendario del mes</h2>
+      <div class="calnav"><button class="btn" id="gPrev" aria-label="Mes anterior">‹</button><b id="gMonth"></b><button class="btn" id="gNext" aria-label="Mes siguiente">›</button></div>
+      <div class="cal" id="gCal"></div>
+      <div class="legend left"><i class="lg y"></i> Todo cumplido <i class="lg p"></i> A medias <i class="lg x"></i> No cumplido</div>
+      <p class="note" id="gSum"></p>
       <h2>Últimos 7 días</h2>
       <div class="bars" id="bars"></div>
       <h2>Las últimas 16 semanas</h2>
       <div class="heat" id="heat"></div>
       <div class="legend">Menos <i style="background:var(--empty)"></i><i style="background:color-mix(in srgb,var(--hot) 35%,var(--empty))"></i><i style="background:color-mix(in srgb,var(--hot) 70%,var(--empty))"></i><i style="background:var(--hot)"></i> Más</div>
+      <h2>¿Qué días te va mejor?</h2>
+      <div class="wdays" id="wdays"></div>
       <h2>Cada hábito, últimos 30 días</h2>
       <ul class="hs" id="hs"></ul>
     </section>
     <p class="sync" id="sync"></p>
-    <p class="sync"><button class="link" id="out">Cerrar sesión</button></p>
+    <p class="love">Te amo mucho ❤️<br><span>Atte, Nacho</span></p>
   </main>
 </div>
 
@@ -171,14 +253,33 @@ input[type=text]{font:inherit;font-size:17px;padding:12px 14px;border-radius:14p
   <form id="form" method="dialog">
     <h3 id="fTitle">Nuevo hábito</h3>
     <label>Nombre<input type="text" id="fName" maxlength="60" placeholder="Ej: Tomar 2 litros de agua" autocomplete="off"></label>
+    <div><p class="lbl">Ícono</p><div class="emojis" id="fEmojis"></div></div>
     <div><p class="lbl">Color</p><div class="colors" id="fColors"></div></div>
-    <div><p class="lbl">¿Qué días?</p><div class="wd" id="fDays"></div></div>
+    <div><p class="lbl">¿Cada cuánto?</p><div class="seg" id="fFreq"></div></div>
+    <div id="fDaysBox"><p class="lbl">¿Qué días?</p><div class="wd" id="fDays"></div></div>
+    <div id="fWeekBox"><p class="lbl">¿Cuántas veces por semana?</p><div class="step"><button type="button" class="btn" data-step="perWeek:-1" aria-label="Menos">−</button><b id="fPer"></b><button type="button" class="btn" data-step="perWeek:1" aria-label="Más">+</button></div></div>
+    <div><p class="lbl">Meta por día</p><div class="step"><button type="button" class="btn" data-step="goal:-1" aria-label="Menos">−</button><b id="fGoal"></b><button type="button" class="btn" data-step="goal:1" aria-label="Más">+</button></div>
+      <p class="hint">Dejalo en 1 para tildar y listo. Poné más para contar, por ejemplo 8 vasos de agua.</p></div>
+    <label id="fUnitBox">Unidad (opcional)<input type="text" id="fUnit" maxlength="20" placeholder="Ej: vasos, páginas, minutos" autocomplete="off"></label>
+    <div id="fMove" class="movebox"><p class="lbl">Orden en la lista</p><div class="step"><button type="button" class="btn" id="fUp">↑ Subir</button><button type="button" class="btn" id="fDown">↓ Bajar</button></div></div>
     <div class="acts">
       <button type="button" class="btn del" id="fDel">Borrar</button>
+      <button type="button" class="btn" id="fArch">Archivar</button>
       <button type="button" class="btn" id="fCancel">Cancelar</button>
       <button type="submit" class="btn main" id="fSave">Guardar</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="det">
+  <div class="dbox">
+    <div class="dhead"><span class="emo big" id="dEmo"></span><div><h3 id="dName"></h3><p class="meta" id="dFreq"></p></div><button class="btn x" id="dClose" aria-label="Cerrar">✕</button></div>
+    <div class="kpis four" id="dKpis"></div>
+    <div class="calnav"><button class="btn" id="dPrev" aria-label="Mes anterior">‹</button><b id="dMonth"></b><button class="btn" id="dNext" aria-label="Mes siguiente">›</button></div>
+    <div class="cal" id="dCal"></div>
+    <p class="hint">Tocá un día para marcarlo o desmarcarlo.</p>
+    <div class="acts"><button class="btn main" id="dEdit">Editar hábito</button></div>
+  </div>
 </dialog>
 
 <script type="module" src="/app.js"></script>
