@@ -6,8 +6,10 @@ import { firebaseConfig } from "./firebase-config.js";
 
 // En producción el login pasa por el mismo dominio de la página (ver vercel.json),
 // así funciona bien en Safari del iPhone y en la app agregada a la pantalla de inicio.
-const local=/^(localhost|127\.|192\.168\.)/.test(location.hostname);
-const app=initializeApp(local?firebaseConfig:{...firebaseConfig,authDomain:location.host});
+// En la compu: ventana emergente con el dominio normal de Firebase.
+// En la app instalada del iPhone: redirección a través del mismo dominio (ver vercel.json).
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const app=initializeApp(standalone?{...firebaseConfig,authDomain:location.host}:firebaseConfig);
 const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence],popupRedirectResolver:browserPopupRedirectResolver});
 auth.languageCode='es';
 const fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -211,8 +213,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=t
 render();
 
 /* ---------- login ---------- */
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 $('gBtn').addEventListener('click',async()=>{
   $('lErr').textContent='';
   const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -223,7 +223,8 @@ $('gBtn').addEventListener('click',async()=>{
   }catch(e){
     console.error(e);
     if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){try{await signInWithRedirect(auth,p)}catch(e2){$('lErr').textContent='No se pudo entrar: '+e2.code}}
-    else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request') $('lErr').textContent='No se pudo entrar ('+e.code+'). Probá de nuevo.';
+    else if(e.code==='auth/popup-closed-by-user') $('lErr').textContent='Se cerró la ventana de Google antes de terminar (auth/popup-closed-by-user). Probá de nuevo.';
+    else if(e.code!=='auth/cancelled-popup-request') $('lErr').textContent='No se pudo entrar ('+(e.code||e.message)+'). Probá de nuevo.';
   }
 });
 getRedirectResult(auth).catch(e=>{console.error(e);$('lErr').textContent='No se pudo entrar ('+e.code+').'});
