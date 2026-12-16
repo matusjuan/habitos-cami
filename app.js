@@ -281,7 +281,7 @@ $('note').addEventListener('blur',()=>{if(noteDirty){clearTimeout(noteTimer);sav
 /* ---------- tema claro / oscuro ---------- */
 function paintTheme(){
   let t='auto';try{t=localStorage.getItem('tema')||'auto'}catch(e){}
-  $('themeSeg').innerHTML=[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([v,l])=>`<button type="button" data-th="${v}" aria-pressed="${t===v}">${l}</button>`).join('');
+  $('themeSeg').innerHTML=[['auto','Auto'],['light','Claro'],['dark','Oscuro']].map(([v,l])=>`<button type="button" data-th="${v}" aria-pressed="${t===v}">${l}</button>`).join('');
 }
 $('themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const v=b.dataset.th;
   try{v==='auto'?localStorage.removeItem('tema'):localStorage.setItem('tema',v)}catch(e){}
