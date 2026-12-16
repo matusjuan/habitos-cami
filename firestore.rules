@@ -1,9 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada persona solo puede ver y cambiar sus propios hábitos
-    match /users/{uid}/habits/{habitId} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    // Cada persona solo puede ver y cambiar sus propias cosas:
+    // hábitos, ánimo/notas de cada día y dispositivos para recordatorios.
+    match /users/{uid}/{coleccion}/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+                         && coleccion in ['habits', 'days', 'push'];
     }
   }
 }

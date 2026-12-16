@@ -1,7 +1,7 @@
 // App de hábitos — Firebase (Firestore + login con Google)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 // En producción el login pasa por el mismo dominio de la página (ver vercel.json),
@@ -181,7 +181,7 @@ function renderDetail(){
   }
   $('dCal').innerHTML=g;
 }
-function render(){renderHeader();renderQuote();renderList();renderStats();renderDetail()}
+function render(){renderHeader();renderQuote();renderMood();renderList();renderStats();renderDetail()}
 
 /* ---------- frase del día y calendario general ---------- */
 const FRASES=[
@@ -247,7 +247,8 @@ function renderGenCal(){
       else if(r>0){cls=' p';lab=Math.round(r*100)+'% cumplido';bad++}
       else {cls=' x';lab='no cumplido';bad++}
     }
-    g+=`<button class="cd${cls}${isT?' t':''}" data-gd="${key(d)}" ${fut?'disabled':''} title="${d.getDate()} de ${MES[m.getMonth()]}: ${lab}">${d.getDate()}</button>`;
+    const md=(dayData[key(d)]||{}).mood||'';
+    g+=`<button class="cd${cls}${isT?' t':''}" data-gd="${key(d)}" ${fut?'disabled':''} title="${d.getDate()} de ${MES[m.getMonth()]}: ${lab}">${d.getDate()}${md?`<small class="md">${esc(md)}</small>`:''}</button>`;
   }
   $('gCal').innerHTML=g;
   $('gSum').textContent=`${plural(ok,'día cumplido','días cumplidos')} y ${plural(bad,'día incompleto','días incompletos')} en ${MES[m.getMonth()]}.`;
@@ -256,11 +257,100 @@ $('gPrev').addEventListener('click',()=>{genMonth=new Date(genMonth.getFullYear(
 $('gNext').addEventListener('click',()=>{genMonth=new Date(genMonth.getFullYear(),genMonth.getMonth()+1,1,12);renderGenCal()});
 $('gCal').addEventListener('click',e=>{const b=e.target.closest('[data-gd]');if(b&&!b.disabled){sel=parse(b.dataset.gd);tab(false);render();scrollTo({top:0,behavior:'smooth'});toast('Mostrando '+(key(sel)===key(today())?'hoy':WDL[sel.getDay()]+' '+sel.getDate()))}});
 
+/* ---------- ánimo y nota del día ---------- */
+const MOODS=[['😢','Mal'],['😕','Más o menos'],['😐','Normal'],['🙂','Bien'],['😄','Genial']];
+let dayData={}; // ymd -> {mood,note}
+let noteTimer=null, noteDirty=false;
+function renderMood(){
+  const k=key(sel), d=dayData[k]||{}, isT=k===key(today());
+  $('moodQ').textContent=isT?'¿Cómo te sentís hoy?':'¿Cómo te sentiste el '+WDL[sel.getDay()]+' '+sel.getDate()+'?';
+  $('moods').innerHTML=MOODS.map(([e,l])=>`<button type="button" data-mood="${e}" aria-pressed="${d.mood===e}" aria-label="${l}" title="${l}">${e}</button>`).join('');
+  const ta=$('note');
+  if(document.activeElement!==ta&&!noteDirty) ta.value=d.note||'';
+  ta.dataset.k=k;
+}
+function saveDay(k,patch){
+  const cur={...(dayData[k]||{}),...patch};
+  dayData={...dayData,[k]:cur};
+  store&&store.saveDay(k,cur);
+}
+$('moods').addEventListener('click',e=>{const b=e.target.closest('[data-mood]');if(!b)return;const k=key(sel),cur=(dayData[k]||{}).mood;saveDay(k,{mood:cur===b.dataset.mood?'':b.dataset.mood});renderMood();renderStats()});
+$('note').addEventListener('input',()=>{noteDirty=true;clearTimeout(noteTimer);const k=$('note').dataset.k;noteTimer=setTimeout(()=>{saveDay(k,{note:$('note').value.slice(0,1000)});noteDirty=false;$('noteSaved').textContent='Guardado ✓';setTimeout(()=>$('noteSaved').textContent='',1500)},700)});
+$('note').addEventListener('blur',()=>{if(noteDirty){clearTimeout(noteTimer);saveDay($('note').dataset.k,{note:$('note').value.slice(0,1000)});noteDirty=false}});
+
+/* ---------- tema claro / oscuro ---------- */
+function paintTheme(){
+  let t='auto';try{t=localStorage.getItem('tema')||'auto'}catch(e){}
+  $('themeSeg').innerHTML=[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(([v,l])=>`<button type="button" data-th="${v}" aria-pressed="${t===v}">${l}</button>`).join('');
+}
+$('themeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;const v=b.dataset.th;
+  try{v==='auto'?localStorage.removeItem('tema'):localStorage.setItem('tema',v)}catch(e){}
+  if(v==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=v;paintTheme()});
+paintTheme();
+
+/* ---------- recordatorios ---------- */
+const VAPID='BJtWWASMRj9UMeYuQMns1aZUyz6inQLxTLTEPWdDuYZuAgPR-SpOa_Zvt_sTgONAi6f-GMHy1-FJcs7lB7hChHU';
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let rem={times:['21:00'],on:false};
+function deviceId(){let id=null;try{id=localStorage.getItem('dispositivo');if(!id){id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('dispositivo',id)}}catch(e){id='d-sin-storage'}return id}
+const b64=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function paintRem(){
+  const can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  $('remIos').hidden=!(isIOS&&!standalone);
+  $('remNo').hidden=can||(isIOS&&!standalone);
+  $('remBox').hidden=!can;
+  $('remTimes').innerHTML=rem.times.map((t,i)=>`<div class="trow"><input type="time" value="${esc(t)}" data-ti="${i}" aria-label="Horario ${i+1}"><button type="button" class="btn" data-tdel="${i}" aria-label="Quitar horario">✕</button></div>`).join('');
+  const perm=can?Notification.permission:'default';
+  $('remState').textContent=!can?'':perm==='denied'?'Las notificaciones están bloqueadas. Activalas en Ajustes > Notificaciones > Hábitos y volvé a intentar.':rem.on?'Activados en este dispositivo ✓ Te aviso solo si te falta algún hábito.':'Todavía no están activados en este dispositivo.';
+  $('remOn').textContent=rem.on?'Guardar horarios':'Activar recordatorios';
+  $('remTest').hidden=!rem.on;$('remOff').hidden=!rem.on;
+}
+async function loadRem(){
+  if(!store)return;
+  try{const d=await store.getPush(deviceId());if(d){rem={times:d.times&&d.times.length?d.times:['21:00'],on:!!d.sub}}}catch(e){}
+  paintRem();
+}
+async function enableRem(){
+  const times=[...new Set(rem.times.filter(t=>/^\d\d:\d\d$/.test(t)))].sort();
+  if(!times.length){toast('Agregá al menos un horario');return}
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){paintRem();toast('Sin permiso no puedo mandarte avisos');return}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID)});
+    await store.savePush(deviceId(),{sub:JSON.parse(JSON.stringify(sub)),times,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,device:isIOS?'iPhone':navigator.platform||'',updated:Date.now()});
+    rem={times,on:true};paintRem();toast('¡Listo! Recordatorios activados 🔔');
+  }catch(e){console.error(e);toast('No se pudo activar ('+(e.message||e)+')')}
+}
+async function disableRem(){
+  try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
+  await store.removePush(deviceId());rem={...rem,on:false};paintRem();toast('Recordatorios desactivados en este dispositivo');
+}
+async function testRem(){
+  try{
+    const r=await fetch('/api/test-push',{method:'POST',headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken()}});
+    const j=await r.json().catch(()=>({}));
+    toast(r.ok?(j.enviadas?'Notificación enviada, fijate en unos segundos':'No encontré este dispositivo, probá activar de nuevo'):'El servidor no pudo mandar la prueba ('+(j.error||r.status)+')');
+  }catch(e){toast('No se pudo conectar con el servidor')}
+}
+$('remBtn').addEventListener('click',()=>{$('meMenu').hidden=true;paintRem();$('remDlg').showModal();loadRem()});
+$('remClose').addEventListener('click',()=>$('remDlg').close());
+$('remAdd').addEventListener('click',()=>{rem.times=[...rem.times,'09:00'];paintRem()});
+$('remTimes').addEventListener('change',e=>{const i=e.target.dataset.ti;if(i!=null){rem.times[+i]=e.target.value;}});
+$('remTimes').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(b){rem.times.splice(+b.dataset.tdel,1);paintRem()}});
+$('remOn').addEventListener('click',enableRem);
+$('remOff').addEventListener('click',disableRem);
+$('remTest').addEventListener('click',testRem);
+
 /* ---------- storage (Firebase) ---------- */
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
-let unsub=null;
+let unsub=null, unsubDays=null;
 function connect(uid){
   if(unsub) unsub();
+  if(unsubDays) unsubDays();
+  dayData={};
+  unsubDays=onSnapshot(collection(fdb,'users',uid,'days'),snap=>{const m={};snap.docs.forEach(d=>m[d.id]=d.data());dayData=m;renderMood();renderStats()},err=>console.error(err));
   loaded=false;habits=[];render();
   const timer=setTimeout(()=>{if(!loaded)$('sync').textContent='La conexión tarda más de lo normal…'},10000);
   const col=collection(fdb,'users',uid,'habits');
@@ -272,7 +362,11 @@ function connect(uid){
   },err=>{clearTimeout(timer);console.error(err);$('sync').textContent='No se pudo conectar. Probá recargar.'});
   store={
     save(h){const {id,...rest}=h;setDoc(doc(fdb,'users',uid,'habits',id),rest).catch(e=>{console.error(e);toast('No se pudo guardar. Probá de nuevo.')})},
-    remove(id){deleteDoc(doc(fdb,'users',uid,'habits',id)).catch(e=>{console.error(e);toast('No se pudo borrar.')})}
+    remove(id){deleteDoc(doc(fdb,'users',uid,'habits',id)).catch(e=>{console.error(e);toast('No se pudo borrar.')})},
+    saveDay(k,v){setDoc(doc(fdb,'users',uid,'days',k),v).catch(e=>{console.error(e);toast('No se pudo guardar la nota. ¿Actualizaste las reglas de Firebase?')})},
+    async getPush(id){const s=await getDoc(doc(fdb,'users',uid,'push',id));return s.exists()?s.data():null},
+    savePush(id,v){return setDoc(doc(fdb,'users',uid,'push',id),v)},
+    removePush(id){return deleteDoc(doc(fdb,'users',uid,'push',id))}
   };
 }
 
@@ -391,7 +485,7 @@ $('tabToday').addEventListener('click',()=>tab(false));
 $('tabStats').addEventListener('click',()=>tab(true));
 // Cuenta (arriba a la derecha)
 $('me').addEventListener('click',e=>{e.stopPropagation();const m=$('meMenu');m.hidden=!m.hidden;$('me').setAttribute('aria-expanded',!m.hidden)});
-document.addEventListener('click',e=>{if(!$('meMenu').hidden&&!e.target.closest('#meMenu')){$('meMenu').hidden=true;$('me').setAttribute('aria-expanded','false')}});
+document.addEventListener('click',e=>{if(!$('meMenu').hidden&&e.target.isConnected&&!e.target.closest('#meMenu')){$('meMenu').hidden=true;$('me').setAttribute('aria-expanded','false')}});
 function showUser(u){
   const name=u.displayName||u.email||'Tu cuenta';
   $('meName').textContent=name;$('meMail').textContent=u.email||'';
@@ -420,7 +514,7 @@ $('gBtn').addEventListener('click',async()=>{
   }
 });
 getRedirectResult(auth).catch(e=>{console.error(e);$('lErr').textContent='No se pudo entrar ('+e.code+').'});
-$('out').addEventListener('click',()=>{$('meMenu').hidden=true;if(unsub)unsub();unsub=null;signOut(auth)});
+$('out').addEventListener('click',()=>{$('meMenu').hidden=true;if(unsubDays)unsubDays();unsubDays=null;if(unsub)unsub();unsub=null;signOut(auth)});
 onAuthStateChanged(auth,u=>{
   $('login').hidden=!!u;$('app').hidden=!u;
   if(u){showUser(u);connect(u.uid)} else {habits=[];store=null}

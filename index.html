@@ -13,6 +13,7 @@
 <link rel="icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Hábitos">
 <meta name="theme-color" content="#ff6b4a">
+<script>try{const t=localStorage.getItem("tema");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -170,6 +171,24 @@ dialog{max-height:calc(100dvh - 24px);overflow:auto}
 .wrow .track{margin:0}
 .wrow b{text-align:right}
 .hs li{cursor:pointer}
+.mlbl{margin:10px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
+.seg.small button{padding:6px;font-size:14px;min-height:40px}
+.menu .btn{margin-top:4px}
+.moodcard{background:var(--card);border-radius:18px;padding:14px;margin:18px 0 0;display:grid;gap:10px}
+.moodcard .lbl{margin:0}
+.moods{display:flex;gap:6px;justify-content:space-between}
+.moods button{flex:1;height:52px;border-radius:14px;border:2px solid transparent;background:var(--bg);font-size:28px;padding:0;filter:grayscale(.6);opacity:.75}
+.moods button[aria-pressed=true]{border-color:var(--hot);filter:none;opacity:1;transform:scale(1.05)}
+textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.cd{position:relative}
+.cd .md{position:absolute;right:1px;bottom:0;font-size:12px;line-height:1}
+.tip{background:var(--card);border-radius:14px;padding:12px 14px;margin:0}
+.tip ol{margin:6px 0;padding-left:20px}
+.dbox0{display:grid;gap:12px}
+.times{display:grid;gap:8px}
+.trow{display:flex;gap:8px}
+.trow input{flex:1;font:inherit;font-size:20px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.trow .btn{width:48px;padding:0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:420px){.kpi b{font-size:28px}.chk{width:48px;height:48px}}
 </style>
@@ -191,6 +210,9 @@ dialog{max-height:calc(100dvh - 24px);overflow:auto}
         <button class="me" id="me" aria-haspopup="true" aria-expanded="false" aria-label="Tu cuenta"></button>
         <div class="menu" id="meMenu" hidden>
           <b id="meName"></b><span id="meMail"></span>
+          <button class="btn" id="remBtn">🔔 Recordatorios</button>
+          <p class="mlbl">Apariencia</p>
+          <div class="seg small" id="themeSeg"></div>
           <button class="btn" id="out">Cerrar sesión</button>
         </div>
       </div>
@@ -222,6 +244,12 @@ dialog{max-height:calc(100dvh - 24px);overflow:auto}
     <section id="vToday">
       <ul class="list" id="list"></ul>
       <div id="arch"></div>
+      <div class="moodcard">
+        <p class="lbl" id="moodQ">¿Cómo te sentís hoy?</p>
+        <div class="moods" id="moods"></div>
+        <textarea id="note" rows="2" maxlength="1000" placeholder="Nota del día (opcional): qué te salió bien, qué te costó…"></textarea>
+        <span class="hint" id="noteSaved"></span>
+      </div>
     </section>
     <section id="vStats" hidden>
       <div class="kpis" id="kpis"></div>
@@ -269,6 +297,29 @@ dialog{max-height:calc(100dvh - 24px);overflow:auto}
       <button type="submit" class="btn main" id="fSave">Guardar</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="remDlg">
+  <div class="dbox">
+    <div class="dhead"><span class="emo big">🔔</span><div><h3>Recordatorios</h3><p class="meta">Te aviso a la hora que elijas, solo si te falta algún hábito.</p></div><button class="btn x" id="remClose" aria-label="Cerrar">✕</button></div>
+    <div id="remIos" class="tip" hidden>
+      <b>Primero instalá la app en el iPhone:</b>
+      <ol><li>Abrí esta página en Safari.</li><li>Tocá Compartir y después “Agregar a pantalla de inicio”.</li><li>Abrí la app desde el ícono nuevo y volvé acá.</li></ol>
+      <span class="hint">Apple solo permite notificaciones de apps agregadas a la pantalla de inicio (iOS 16.4 o más nuevo).</span>
+    </div>
+    <p id="remNo" class="tip" hidden>Este navegador no permite notificaciones. Probá desde Chrome o desde la app instalada en el iPhone.</p>
+    <div id="remBox" class="dbox0">
+      <p class="lbl">Horarios</p>
+      <div id="remTimes" class="times"></div>
+      <button type="button" class="btn" id="remAdd">+ Agregar otro horario</button>
+      <p class="hint" id="remState"></p>
+      <div class="acts">
+        <button type="button" class="btn del" id="remOff">Desactivar</button>
+        <button type="button" class="btn" id="remTest">Probar</button>
+        <button type="button" class="btn main" id="remOn">Activar recordatorios</button>
+      </div>
+    </div>
+  </div>
 </dialog>
 
 <dialog id="det">
