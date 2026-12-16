@@ -1,6 +1,6 @@
 // App de hábitos — Firebase (Firestore + login con Google)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, browserPopupRedirectResolver, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -8,7 +8,7 @@ import { firebaseConfig } from "./firebase-config.js";
 // así funciona bien en Safari del iPhone y en la app agregada a la pantalla de inicio.
 const local=/^(localhost|127\.|192\.168\.)/.test(location.hostname);
 const app=initializeApp(local?firebaseConfig:{...firebaseConfig,authDomain:location.host});
-const auth=getAuth(app);
+const auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence],popupRedirectResolver:browserPopupRedirectResolver});
 auth.languageCode='es';
 const fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 
@@ -217,7 +217,8 @@ $('gBtn').addEventListener('click',async()=>{
   $('lErr').textContent='';
   const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{
-    if(standalone||mobile) await signInWithRedirect(auth,p);
+    // Ventana emergente en el navegador (celu o compu); redirección solo en la app instalada.
+    if(standalone) await signInWithRedirect(auth,p);
     else await signInWithPopup(auth,p);
   }catch(e){
     console.error(e);
