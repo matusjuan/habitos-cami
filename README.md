@@ -36,3 +36,13 @@ App web de hábitos (se instala en el iPhone como app). Usa Firebase para el log
 - `firestore.rules`: las reglas de seguridad de la base.
 - `sw.js` y `manifest.webmanifest`: lo que la hace instalable y que abra sin señal.
 - `vercel.json`: hace que el login con Google funcione bien en el iPhone.
+
+## 5. Recordatorios (notificaciones)
+
+Necesitan 3 cosas, una sola vez:
+
+1. **Reglas nuevas en Firestore:** pegá de nuevo el contenido de `firestore.rules` en Firestore > Reglas y publicá (ahora incluye notas del día y dispositivos).
+2. **Variables en Vercel** (Settings > Environment Variables, para Production): `FIREBASE_SERVICE_ACCOUNT` (el contenido del .json de Firebase > Configuración del proyecto > Cuentas de servicio > Generar nueva clave privada), `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `CRON_SECRET`. Después, Deployments > Redeploy.
+3. **cron-job.org** (gratis): un cronjob cada 5 minutos a `https://habitos-cami.vercel.app/api/remind?key=CRON_SECRET`.
+
+En el iPhone las notificaciones solo funcionan con la app agregada a la pantalla de inicio (iOS 16.4 o más nuevo).
