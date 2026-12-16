@@ -1,18 +1,19 @@
 // Funciones compartidas por los endpoints de recordatorios (corren en Vercel).
-import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { getAuth } from 'firebase-admin/auth';
-import webpush from 'web-push';
-
-export function admin() {
+// Las librerías se cargan recién cuando hacen falta, así un error de configuración se ve en la respuesta.
+export async function admin() {
+  const { initializeApp, getApps, cert } = await import('firebase-admin/app');
+  const { getFirestore } = await import('firebase-admin/firestore');
+  const { getAuth } = await import('firebase-admin/auth');
   if (!getApps().length) {
-    const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
-    initializeApp({ credential: cert(sa) });
+    if (!process.env.FIREBASE_SERVICE_ACCOUNT) throw new Error('Falta la variable FIREBASE_SERVICE_ACCOUNT en Vercel');
+    initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   }
   return { db: getFirestore(), auth: getAuth() };
 }
 
-export function push() {
+export async function push() {
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) throw new Error('Faltan las variables VAPID en Vercel');
+  const webpush = (await import('web-push')).default;
   webpush.setVapidDetails('https://habitos-cami.vercel.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
   return webpush;
 }

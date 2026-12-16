@@ -4,8 +4,9 @@ import { admin, push, localNow, pending, message, send } from './_lib.js';
 export default async function handler(req, res) {
   const key = req.query.key || (req.headers.authorization || '').replace('Bearer ', '');
   if (!process.env.CRON_SECRET || key !== process.env.CRON_SECRET) return res.status(401).json({ error: 'no autorizado' });
-  const { db } = admin();
-  const wp = push();
+  try {
+  const { db } = await admin();
+  const wp = await push();
   const subs = await db.collectionGroup('push').get();
   let sent = 0;
   for (const s of subs.docs) {
@@ -24,4 +25,5 @@ export default async function handler(req, res) {
     await s.ref.set({ last: upd }, { merge: true }).catch(() => {});
   }
   res.json({ ok: true, revisadas: subs.size, enviadas: sent });
+  } catch (e) { console.error(e); res.status(500).json({ error: String(e.message || e) }); }
 }
